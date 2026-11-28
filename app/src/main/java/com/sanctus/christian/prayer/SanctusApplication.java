@@ -15,7 +15,6 @@ import com.sanctus.christian.prayer.data.remote.ContentSyncManager;
 import com.sanctus.christian.prayer.data.repository.SettingsRepository;
 import com.sanctus.christian.prayer.referral.InstallReferrerHelper;
 import com.sanctus.christian.prayer.service.PrayerAlarmManager;
-import com.google.android.gms.ads.MobileAds;
 import com.google.firebase.messaging.FirebaseMessaging;
 
 public class SanctusApplication extends Application {
@@ -46,9 +45,6 @@ public class SanctusApplication extends Application {
             @Override public void onActivitySaveInstanceState(Activity a, Bundle s) {}
             @Override public void onActivityDestroyed(Activity a) {}
         });
-
-        // Initialize AdMob
-        MobileAds.initialize(this, initializationStatus -> {});
 
         // Capture any pending invite code from the Play Store install referrer (free, no
         // App Links/domain needed). Consumed later when the user actually signs in.

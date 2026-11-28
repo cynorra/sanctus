@@ -128,11 +128,14 @@ public class MainActivity extends AppCompatActivity {
 
         handleDeepLink(getIntent());
 
-        // Preload Interstitial Ad in background (Strict Rule: Official ID, Preload before action)
-        AdManager.getInstance().preloadInterstitial(this);
+        // Ads wait for the consent flow (EEA/UK/Switzerland); elsewhere this passes straight through.
+        com.sanctus.christian.prayer.util.AdConsent.gather(this, () -> {
+            // Preload Interstitial Ad in background (Strict Rule: Official ID, Preload before action)
+            AdManager.getInstance().preloadInterstitial(this);
 
-        // Load Adaptive Banner (Strict Rules: Official ID, Anchored Adaptive, Silent Fail)
-        loadAdaptiveBanner();
+            // Load Adaptive Banner (Strict Rules: Official ID, Anchored Adaptive, Silent Fail)
+            loadAdaptiveBanner();
+        });
 
         // Play-policy-compliant In-App Review prompt
         com.sanctus.christian.prayer.util.ReviewPromptHelper.trackLaunchAndMaybePrompt(this);

@@ -83,6 +83,14 @@ public class SettingsFragment extends Fragment {
         view.findViewById(R.id.row_invite).setOnClickListener(v ->
                 Navigation.findNavController(v).navigate(R.id.action_settings_to_invite));
 
+        // Lets users in consent regions change their ad choice later (required by UMP).
+        View adPrivacy = view.findViewById(R.id.row_ad_privacy);
+        if (com.sanctus.christian.prayer.util.AdConsent.privacyOptionsRequired(requireContext())) {
+            adPrivacy.setVisibility(View.VISIBLE);
+            adPrivacy.setOnClickListener(v ->
+                    com.sanctus.christian.prayer.util.AdConsent.showPrivacyOptions(requireActivity()));
+        }
+
         // Tradition
         TextView tvTradition = view.findViewById(R.id.tv_current_tradition);
         tvTradition.setText(Tradition.labelRes(settingsRepo.getTradition()));

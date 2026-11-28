@@ -398,4 +398,6 @@
     <string name="dashboard_chant_hour">Saati Oku →</string>
     <string name="dashboard_tap_to_pray">Dua için dokun</string>
     <string name="dashboard_read_chapter">Duayı Oku →</string>
+    <string name="settings_ad_privacy_title">Reklam gizlilik tercihleri</string>
+    <string name="settings_ad_privacy_sub">Reklam iznini değiştir</string>
 </resources>

@@ -554,6 +554,35 @@
             <View style="@style/Sanctus.RowDivider" />
 
             <LinearLayout
+                android:id="@+id/row_ad_privacy"
+                style="@style/Sanctus.SettingsRow"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/Sanctus.SettingsRowTitle"
+                        android:text="@string/settings_ad_privacy_title" />
+
+                    <TextView
+                        style="@style/Sanctus.SettingsRowSubtitle"
+                        android:text="@string/settings_ad_privacy_sub" />
+                </LinearLayout>
+
+                <ImageView
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:src="@drawable/ic_chevron_down"
+                    android:rotation="-90"
+                    app:tint="@color/color_text_secondary"
+                    android:contentDescription="@null" />
+            </LinearLayout>
+
+            <LinearLayout
                 android:id="@+id/row_about"
                 style="@style/Sanctus.SettingsRow">
 

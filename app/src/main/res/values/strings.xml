@@ -451,4 +451,6 @@
     <string name="dashboard_chant_hour">Chant Hour →</string>
     <string name="dashboard_tap_to_pray">Tap to open prayer</string>
     <string name="dashboard_read_chapter">Read Prayer →</string>
+    <string name="settings_ad_privacy_title">Ad privacy choices</string>
+    <string name="settings_ad_privacy_sub">Change your consent for ads</string>
 </resources>
