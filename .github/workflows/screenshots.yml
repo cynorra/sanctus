@@ -9,6 +9,10 @@ jobs:
   shots:
     runs-on: macos-26
     timeout-minutes: 90
+    # One machine per language: a second tour on the same simulator runs late.
+    strategy:
+      matrix:
+        lang: ['tr:tr_TR', 'en:en_US']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -41,7 +45,7 @@ jobs:
           xcrun simctl bootstatus "$UDID"
           xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4
           names=(1-home 2-prayers 3-prayer 4-rosary 5-saints 6-calendar)
-          for lang in tr:tr_TR en:en_US; do
+          for lang in ${{ matrix.lang }}; do
             code=${lang%:*}; mkdir -p shots/$code
             xcrun simctl uninstall "$UDID" com.sanctus.christian.prayer || true
             xcrun simctl install "$UDID" "$APP"
@@ -59,5 +63,5 @@ jobs:
           done
       - uses: actions/upload-artifact@v4
         with:
-          name: ios-screenshots
+          name: ios-screenshots-${{ strategy.job-index }}
           path: shots
