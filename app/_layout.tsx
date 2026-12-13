@@ -66,7 +66,7 @@ function App() {
   );
 }
 
-/** Screenshot builds walk through the store screens, 20 seconds each. */
+/** Screenshot builds walk through the store screens, 30 seconds each. */
 function useScreenshotTour() {
   const router = useRouter();
   const { prayers, language, tradition } = useStore();
@@ -80,7 +80,7 @@ function useScreenshotTour() {
       () => router.navigate('/saints'),
       () => router.push('/calendar'),
     ];
-    const timers = steps.map((step, i) => setTimeout(step, (i + 1) * 20000));
+    const timers = steps.map((step, i) => setTimeout(step, (i + 1) * 30000));
     return () => timers.forEach(clearTimeout);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 }

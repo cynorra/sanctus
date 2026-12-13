@@ -40,7 +40,7 @@ export default function Prayers() {
         <Chip label={t(`tradition_${tradition}`)} onPress={() => router.push('/more')} />
       </View>
       <TextInput value={query} onChangeText={setQuery} placeholder={t('search_prayers_hint')} placeholderTextColor={colors.faint} style={styles.input} />
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, marginVertical: 10 }} contentContainerStyle={{ gap: 8 }}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, flexShrink: 0, marginVertical: 10 }} contentContainerStyle={{ gap: 8 }}>
         {[...CATEGORIES, 'favorite'].map((c) => (
           <Chip key={c} label={c === 'favorite' ? `♥ ${t('favorite')}` : t(`category_${c}`)} selected={category === c} onPress={() => setCategory(c)} />
         ))}

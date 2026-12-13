@@ -53,7 +53,7 @@ jobs:
             # Absolute timetable: the screenshot command itself takes a while.
             start=$(date +%s)
             for i in 0 1 2 3 4 5; do
-              wait=$(( start + 13 + i * 20 - $(date +%s) )); [ $wait -gt 0 ] && sleep $wait
+              wait=$(( start + 18 + i * 30 - $(date +%s) )); [ $wait -gt 0 ] && sleep $wait
               xcrun simctl io "$UDID" screenshot "shots/$code/${names[$i]}.png"
             done
           done

@@ -147,7 +147,7 @@ export function PlansSheet({ visible, onClose }: { visible: boolean; onClose: ()
                   <T serif bold size={17} style={{ flexShrink: 1 }}>{p.icon}  {t(`${p.key}_name`)}</T>
                   <T size={12} bold color={d >= p.days ? colors.success : palette.accent}>{d} / {p.days}</T>
                 </View>
-                <View style={{ height: 6, borderRadius: 3, backgroundColor: '#26FFFFFF' }}>
+                <View style={{ height: 6, borderRadius: 3, backgroundColor: '#FFFFFF26' }}>
                   <View style={{ height: 6, borderRadius: 3, width: `${Math.min(100, (d / p.days) * 100)}%`, backgroundColor: d >= p.days ? colors.success : palette.accent }} />
                 </View>
               </Card>
