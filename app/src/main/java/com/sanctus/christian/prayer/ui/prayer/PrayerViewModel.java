@@ -37,12 +37,11 @@ public class PrayerViewModel extends AndroidViewModel {
 
     public LiveData<Boolean> isUsingFallbackLanguage() { return usingFallbackLanguage; }
 
-    public LiveData<List<PrayerEntity>> getPrayersByCategory(String category) {
-        return repository.getPrayersByCategory(category, language);
-    }
-
-    public LiveData<List<PrayerEntity>> search(String query) {
-        return repository.search(query, language);
+    public LiveData<List<PrayerEntity>> library(String category) {
+        usingFallbackLanguage.setValue(false);
+        if ("saved".equals(category)) return repository.savedPrayers();
+        if ("lectio".equals(category)) return repository.getPrayersByCategory("devotional", "en");
+        return getPrayers();
     }
 
     public void toggleFavorite(PrayerEntity prayer) {

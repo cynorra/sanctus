@@ -31,6 +31,12 @@ public interface PrayerDao {
     @Query("SELECT * FROM prayers WHERE (name LIKE '%' || :q || '%' OR content LIKE '%' || :q || '%') AND (language = :lang OR (:lang != 'en' AND category = 'scripture' AND language = 'en')) AND (:tradition = '' OR tradition = 'all' OR (',' || tradition || ',') LIKE '%,' || :tradition || ',%') ORDER BY name ASC")
     LiveData<List<PrayerEntity>> searchPrayers(String q, String lang, String tradition);
 
+    @Query("UPDATE prayers SET isFavorite = NOT isFavorite WHERE id = :id")
+    void toggleFavorite(int id);
+
+    @Query("SELECT * FROM prayers WHERE isFavorite = 1 AND (:tradition = '' OR tradition = 'all' OR (',' || tradition || ',') LIKE '%,' || :tradition || ',%') ORDER BY name")
+    LiveData<List<PrayerEntity>> savedPrayers(String tradition);
+
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     void insertAll(PrayerEntity... prayers);
 

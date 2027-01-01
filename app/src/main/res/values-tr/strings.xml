@@ -400,4 +400,8 @@
     <string name="dashboard_read_chapter">Duayı Oku →</string>
     <string name="settings_ad_privacy_title">Reklam gizlilik tercihleri</string>
     <string name="settings_ad_privacy_sub">Reklam iznini değiştir</string>
+    <string name="library_saved">Favoriler</string>
+    <string name="library_lectio">Lectio Divina (İngilizce)</string>
+    <string name="saved_prayers_empty">Bir duayı buraya kaydetmek için kalbe dokun.</string>
+    <string name="speech_unavailable">Bu dil için sesli okuma kullanılamıyor.</string>
 </resources>

@@ -47,9 +47,20 @@ public class DashboardViewModel extends AndroidViewModel {
             return Transformations.map(primary, list -> pickForDay(list, dayOfYear));
         }
         return Transformations.switchMap(primary, list -> {
-            if (list != null && !list.isEmpty()) return staticLiveData(pickForDay(list, dayOfYear));
+            PrayerEntity local = pickLocal(list, lang, dayOfYear);
+            if (local != null) return staticLiveData(local);
             return Transformations.map(prayerRepository.getPrayers("en"), l -> pickForDay(l, dayOfYear));
         });
+    }
+
+    static PrayerEntity pickLocal(List<PrayerEntity> list, String lang, int dayOfYear) {
+        List<PrayerEntity> local = new java.util.ArrayList<>();
+        if (list != null) {
+            for (PrayerEntity prayer : list) {
+                if (lang.equals(prayer.language)) local.add(prayer);
+            }
+        }
+        return pickForDay(local, dayOfYear);
     }
 
     private static PrayerEntity pickForDay(List<PrayerEntity> list, int dayOfYear) {

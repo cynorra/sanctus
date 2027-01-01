@@ -453,4 +453,9 @@
     <string name="dashboard_read_chapter">Read Prayer →</string>
     <string name="settings_ad_privacy_title">Ad privacy choices</string>
     <string name="settings_ad_privacy_sub">Change your consent for ads</string>
+    <string name="library_saved">Favorites</string>
+    <string name="library_lectio">Lectio Divina (EN)</string>
+    <string name="saved_prayers_empty">Tap the heart on a prayer to save it here.</string>
+    <string name="speech_unavailable">Audio is unavailable for this language.</string>
+    <string name="prayer_category_language" translatable="false">%1$s · %2$s</string>
 </resources>

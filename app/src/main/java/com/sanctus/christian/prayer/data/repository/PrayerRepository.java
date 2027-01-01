@@ -28,15 +28,17 @@ public class PrayerRepository {
     public LiveData<PrayerEntity> getPrayerById(int id) { return dao.getPrayerById(id); }
     public LiveData<List<PrayerEntity>> search(String query, String language) { return dao.searchPrayers(query, language, tradition()); }
 
+    private static final java.util.concurrent.Executor writes = Executors.newSingleThreadExecutor();
+
+    public LiveData<List<PrayerEntity>> savedPrayers() {
+        return dao.savedPrayers(tradition());
+    }
+
     public void toggleFavorite(PrayerEntity prayer) {
-        Executors.newSingleThreadExecutor().execute(() -> {
-            prayer.isFavorite = !prayer.isFavorite;
-            prayer.lastReadAt = System.currentTimeMillis();
-            dao.update(prayer);
-        });
+        writes.execute(() -> dao.toggleFavorite(prayer.id));
     }
 
     public void insertAll(PrayerEntity... prayers) {
-        Executors.newSingleThreadExecutor().execute(() -> dao.insertAll(prayers));
+        writes.execute(() -> dao.insertAll(prayers));
     }
 }

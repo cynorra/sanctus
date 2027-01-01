@@ -31,6 +31,8 @@ public class PrayerFragment extends Fragment {
     private LiveData<List<PrayerEntity>> currentSource;
     private TextView tvEmpty;
     private String currentCategory = "";
+    private List<PrayerEntity> library;
+    private String query = "";
 
     @Nullable @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
@@ -72,24 +74,23 @@ public class PrayerFragment extends Fragment {
             view.findViewById(R.id.chip_rosary).setVisibility(View.GONE);
         }
         if (protestant) view.findViewById(R.id.chip_mass).setVisibility(View.GONE);
+        currentCategory = "";
+        query = "";
         chipGroup.setOnCheckedStateChangeListener((group, checkedIds) -> {
             currentCategory = "";
             if (!checkedIds.isEmpty()) {
                 Chip chip = group.findViewById(checkedIds.get(0));
                 if (chip != null && chip.getTag() != null) currentCategory = chip.getTag().toString();
             }
-            observePrayers(currentCategory.isEmpty() ? viewModel.getPrayers() : viewModel.getPrayersByCategory(currentCategory));
+            observePrayers(viewModel.library(currentCategory));
         });
 
         EditText etSearch = view.findViewById(R.id.et_search_prayers);
         etSearch.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
             @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
-                if (s.length() > 0) {
-                    observePrayers(viewModel.search(s.toString()));
-                } else {
-                    observePrayers(currentCategory.isEmpty() ? viewModel.getPrayers() : viewModel.getPrayersByCategory(currentCategory));
-                }
+                query = s.toString();
+                renderResults();
             }
             @Override public void afterTextChanged(Editable s) {}
         });
@@ -98,15 +99,35 @@ public class PrayerFragment extends Fragment {
         viewModel.isUsingFallbackLanguage().observe(getViewLifecycleOwner(), fallback ->
                 tvFallback.setVisibility(Boolean.TRUE.equals(fallback) ? View.VISIBLE : View.GONE));
 
-        observePrayers(viewModel.getPrayers());
+        observePrayers(viewModel.library(currentCategory));
     }
 
     private void observePrayers(LiveData<List<PrayerEntity>> source) {
         if (currentSource != null) currentSource.removeObservers(getViewLifecycleOwner());
         currentSource = source;
+        library = null;
+        adapter.submitList(null);
+        tvEmpty.setVisibility(View.GONE);
         currentSource.observe(getViewLifecycleOwner(), list -> {
-            adapter.submitList(list);
-            tvEmpty.setVisibility(list == null || list.isEmpty() ? View.VISIBLE : View.GONE);
+            library = list;
+            renderResults();
         });
+    }
+
+    private void renderResults() {
+        if (library == null) return;
+        List<PrayerEntity> results = PrayerFilter.apply(library, currentCategory, query);
+        adapter.submitList(results);
+        tvEmpty.setText("saved".equals(currentCategory) && query.trim().isEmpty()
+                ? R.string.saved_prayers_empty : R.string.no_results_found);
+        tvEmpty.setVisibility(results.isEmpty() ? View.VISIBLE : View.GONE);
+    }
+
+    @Override public void onDestroyView() {
+        super.onDestroyView();
+        library = null;
+        currentSource = null;
+        tvEmpty = null;
+        adapter = null;
     }
 }

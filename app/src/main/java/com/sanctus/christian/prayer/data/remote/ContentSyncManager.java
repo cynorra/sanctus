@@ -59,14 +59,15 @@ public class ContentSyncManager {
 
     private static void syncPrayers(Context context, FirebaseFirestore db, String remoteVersion) {
         db.collection("prayers").get(com.google.firebase.firestore.Source.SERVER)
-            .addOnSuccessListener(qs -> writer.execute(() -> {
+            .addOnSuccessListener(qs -> applyBatch(context, "prayers", remoteVersion, () -> {
                 PrayerDao dao = SanctusDatabase.getInstance(context).prayerDao();
                 for (QueryDocumentSnapshot doc : qs) {
                     String language = doc.getString("language");
                     String name = doc.getString("name");
-                    if (language == null || name == null) continue;
+                    if (language == null || name == null) throw new IllegalArgumentException("Invalid prayer");
                     String category = doc.getString("category");
                     String content = doc.getString("content");
+                    if (category == null || content == null) throw new IllegalArgumentException("Incomplete prayer");
                     String tradition = doc.getString("tradition");
 
                     int rows = dao.updateContent(language, name, category, content);
@@ -83,21 +84,19 @@ public class ContentSyncManager {
                         dao.insertAll(e);
                     }
                 }
-                markSynced(context, "prayers", remoteVersion);
-                Log.i(TAG, "Prayers synced to version " + remoteVersion);
             }))
             .addOnFailureListener(e -> Log.w(TAG, "prayers fetch failed", e));
     }
 
     private static void syncSaints(Context context, FirebaseFirestore db, String remoteVersion) {
         db.collection("saints").get(com.google.firebase.firestore.Source.SERVER)
-            .addOnSuccessListener(qs -> writer.execute(() -> {
+            .addOnSuccessListener(qs -> applyBatch(context, "saints", remoteVersion, () -> {
                 SaintDao dao = SanctusDatabase.getInstance(context).saintDao();
                 for (QueryDocumentSnapshot doc : qs) {
                     String language = doc.getString("language");
                     String name = doc.getString("name");
                     String feastDate = doc.getString("feastDate");
-                    if (language == null || name == null || feastDate == null) continue;
+                    if (language == null || name == null || feastDate == null) throw new IllegalArgumentException("Invalid saint");
                     String description = doc.getString("description");
                     String patronOf = doc.getString("patronOf");
                     String tradition = doc.getString("tradition");
@@ -116,10 +115,19 @@ public class ContentSyncManager {
                         dao.insertAll(java.util.Collections.singletonList(e));
                     }
                 }
-                markSynced(context, "saints", remoteVersion);
-                Log.i(TAG, "Saints synced to version " + remoteVersion);
             }))
             .addOnFailureListener(e -> Log.w(TAG, "saints fetch failed", e));
+    }
+
+    private static void applyBatch(Context context, String key, String version, Runnable changes) {
+        writer.execute(() -> {
+            try {
+                SanctusDatabase.getInstance(context).runInTransaction(changes);
+                markSynced(context, key, version);
+            } catch (RuntimeException e) {
+                Log.w(TAG, "Rolled back " + key + " sync", e);
+            }
+        });
     }
 
     private static void markSynced(Context context, String key, String version) {

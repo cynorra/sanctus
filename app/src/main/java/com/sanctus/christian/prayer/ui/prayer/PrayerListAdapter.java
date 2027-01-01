@@ -30,7 +30,9 @@ public class PrayerListAdapter extends ListAdapter<PrayerEntity, PrayerListAdapt
     public PrayerListAdapter(OnPrayerClick listener, OnFavoriteClick favoriteListener, OnShareClick shareListener) {
         super(new DiffUtil.ItemCallback<PrayerEntity>() {
             @Override public boolean areItemsTheSame(@NonNull PrayerEntity a, @NonNull PrayerEntity b) { return a.id == b.id; }
-            @Override public boolean areContentsTheSame(@NonNull PrayerEntity a, @NonNull PrayerEntity b) { return Objects.equals(a.name, b.name) && a.isFavorite == b.isFavorite; }
+            @Override public boolean areContentsTheSame(@NonNull PrayerEntity a, @NonNull PrayerEntity b) { return Objects.equals(a.name, b.name) && a.isFavorite == b.isFavorite
+                    && Objects.equals(a.content, b.content) && Objects.equals(a.category, b.category)
+                    && Objects.equals(a.language, b.language); }
         });
         this.listener = listener;
         this.favoriteListener = favoriteListener;
@@ -47,7 +49,12 @@ public class PrayerListAdapter extends ListAdapter<PrayerEntity, PrayerListAdapt
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         PrayerEntity prayer = getItem(position);
         holder.tvName.setText(prayer.name);
-        holder.tvCategory.setText(CategoryLabels.label(holder.itemView.getContext(), prayer.category));
+        String category = holder.itemView.getContext().getString(
+                R.string.prayer_category_language,
+                CategoryLabels.label(holder.itemView.getContext(), prayer.category),
+                Locale.forLanguageTag(prayer.language == null ? "" : prayer.language).getDisplayLanguage(
+                        com.sanctus.christian.prayer.util.DateUtils.appLocale()));
+        holder.tvCategory.setText(category);
         holder.btnFavorite.setSelected(prayer.isFavorite);
         MotionKit.pressable(holder.itemView);
         holder.itemView.setOnClickListener(v -> {

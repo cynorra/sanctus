@@ -18,7 +18,8 @@ import com.sanctus.christian.prayer.analytics.AnalyticsLogger;
 import com.sanctus.christian.prayer.data.local.entity.PrayerEntity;
 import com.sanctus.christian.prayer.data.repository.PrayerRepository;
 import com.sanctus.christian.prayer.util.AnimUtils;
-import java.util.concurrent.Executors;
+import android.speech.tts.TextToSpeech;
+import android.speech.tts.UtteranceProgressListener;
 
 public class PrayerDetailFragment extends Fragment {
 
@@ -27,6 +28,9 @@ public class PrayerDetailFragment extends Fragment {
     private android.os.CountDownTimer silenceTimer;
     private boolean isSpeaking = false;
     private String currentSpeechText = "";
+    private int speechSession;
+    private String speechLanguage;
+    private boolean recorded;
 
     @Nullable
     @Override
@@ -80,17 +84,16 @@ public class PrayerDetailFragment extends Fragment {
                 tvCategory.setText(com.sanctus.christian.prayer.util.CategoryLabels.label(requireContext(), prayer.category));
                 tvContent.setText(prayer.content);
                 currentSpeechText = prayer.name + ". " + prayer.content;
+                speechLanguage = prayer.language;
                 setupAudioAndTimer(view);
-                SanctusApplication.getInstance().getSettingsRepository().recordPrayerActivityToday();
-                AnalyticsLogger.logPrayerCompleted(requireContext(), prayer.category);
+                if (!recorded) {
+                    recorded = true;
+                    SanctusApplication.getInstance().getSettingsRepository().recordPrayerActivityToday();
+                    AnalyticsLogger.logPrayerCompleted(requireContext(), prayer.category);
+                }
                 btnFavorite.setSelected(prayer.isFavorite);
                 btnFavorite.setOnClickListener(v -> {
-                    Executors.newSingleThreadExecutor().execute(() -> {
-                        prayer.isFavorite = !prayer.isFavorite;
-                        prayer.lastReadAt = System.currentTimeMillis();
-                        com.sanctus.christian.prayer.data.local.SanctusDatabase
-                                .getInstance(requireContext()).prayerDao().update(prayer);
-                    });
+                    repo.toggleFavorite(prayer);
                     btnFavorite.setSelected(!btnFavorite.isSelected());
                     AnimUtils.bounce(btnFavorite);
                 });
@@ -112,27 +115,23 @@ public class PrayerDetailFragment extends Fragment {
         if (btnListen != null) {
             btnListen.setOnClickListener(v -> {
                 AnimUtils.pressFeedback(btnListen);
-                if (isSpeaking && tts != null) {
-                    tts.stop();
-                    isSpeaking = false;
-                    btnListen.setText(R.string.prayer_audio_listen);
+                if (isSpeaking) {
+                    endSpeech(btnListen, false);
                     return;
                 }
-                if (tts == null) {
-                    tts = new android.speech.tts.TextToSpeech(requireContext().getApplicationContext(), status -> {
-                        if (status == android.speech.tts.TextToSpeech.SUCCESS && isAdded() && tts != null) {
-                            tts.setLanguage(java.util.Locale.getDefault());
-                            tts.setSpeechRate(0.85f);
-                            tts.speak(currentSpeechText, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, "sanctus_prayer");
-                            isSpeaking = true;
-                            btnListen.setText(R.string.prayer_audio_stop);
-                        }
-                    });
-                } else {
-                    tts.speak(currentSpeechText, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, "sanctus_prayer");
-                    isSpeaking = true;
-                    btnListen.setText(R.string.prayer_audio_stop);
-                }
+                int session = ++speechSession;
+                isSpeaking = true;
+                btnListen.setText(R.string.prayer_audio_stop);
+                tts = new TextToSpeech(requireContext().getApplicationContext(), status ->
+                        btnListen.post(() -> {
+                            if (session != speechSession || tts == null || root != getView()) return;
+                            if (status != TextToSpeech.SUCCESS ||
+                                    tts.setLanguage(java.util.Locale.forLanguageTag(speechLanguage)) < 0) {
+                                endSpeech(btnListen, true);
+                                return;
+                            }
+                            speak(btnListen, session);
+                        }));
             });
         }
         if (btnTimer != null) {
@@ -165,21 +164,58 @@ public class PrayerDetailFragment extends Fragment {
         }
     }
 
+    private void speak(TextView button, int session) {
+        tts.setSpeechRate(0.85f);
+        tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+            @Override public void onStart(String id) {}
+            @Override public void onDone(String id) {
+                if ("last".equals(id)) finish(false);
+            }
+            @Override public void onError(String id) { finish(true); }
+            private void finish(boolean error) {
+                button.post(() -> {
+                    if (speechSession == session && getView() != null) endSpeech(button, error);
+                });
+            }
+        });
+        int limit = TextToSpeech.getMaxSpeechInputLength() - 1;
+        for (int start = 0; start < currentSpeechText.length();) {
+            int end = Math.min(start + limit, currentSpeechText.length());
+            if (end < currentSpeechText.length()) {
+                int space = currentSpeechText.lastIndexOf(' ', end);
+                if (space > start) end = space;
+                else if (Character.isHighSurrogate(currentSpeechText.charAt(end - 1))) end--;
+            }
+            String id = end == currentSpeechText.length() ? "last" : String.valueOf(start);
+            if (tts.speak(currentSpeechText.substring(start, end), TextToSpeech.QUEUE_ADD,
+                    null, id) == TextToSpeech.ERROR) {
+                endSpeech(button, true);
+                return;
+            }
+            start = end;
+        }
+    }
+
+    private void endSpeech(TextView button, boolean error) {
+        speechSession++;
+        isSpeaking = false;
+        if (tts != null) {
+            tts.stop();
+            tts.shutdown();
+            tts = null;
+        }
+        if (button != null) button.setText(R.string.prayer_audio_listen);
+        if (error) android.widget.Toast.makeText(requireContext(), R.string.speech_unavailable,
+                android.widget.Toast.LENGTH_SHORT).show();
+    }
+
     @Override
     public void onDestroyView() {
         if (silenceTimer != null) {
             silenceTimer.cancel();
             silenceTimer = null;
         }
-        if (tts != null) {
-            try {
-                tts.stop();
-                tts.shutdown();
-            } catch (Exception ignored) {
-            }
-            tts = null;
-        }
-        isSpeaking = false;
+        endSpeech(null, false);
         super.onDestroyView();
     }
 }
