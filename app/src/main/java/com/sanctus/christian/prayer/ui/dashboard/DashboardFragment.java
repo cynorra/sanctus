@@ -52,20 +52,6 @@ public class DashboardFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
         viewModel = new ViewModelProvider(this).get(DashboardViewModel.class);
 
-        // Greeting & Date
-        TextView tvGreeting = view.findViewById(R.id.tv_app_title);
-        int hourOfDay = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
-        if (hourOfDay < 12) {
-            tvGreeting.setText(R.string.greeting_morning);
-        } else if (hourOfDay < 18) {
-            tvGreeting.setText(R.string.greeting_afternoon);
-        } else {
-            tvGreeting.setText(R.string.greeting_evening);
-        }
-
-        TextView tvDate = view.findViewById(R.id.tv_date);
-        tvDate.setText(DateUtils.getTodayFormatted());
-
         MotionKit.pressable(view.findViewById(R.id.card_prayer_of_day));
         MotionKit.pressable(view.findViewById(R.id.card_saint_of_day));
         MotionKit.pressable(view.findViewById(R.id.tile_rosary));
@@ -87,17 +73,80 @@ public class DashboardFragment extends Fragment {
                 Navigation.findNavController(v).navigate(R.id.prayerFragment));
 
         setupSanctuary2027Tools(view);
+        bindDaily(view);
+
+        // Next canonical hour
+        View cardNextHour = view.findViewById(R.id.card_next_hour);
+        View rowHeader = view.findViewById(R.id.row_next_hour_header);
+        View expandContainer = view.findViewById(R.id.container_hours_expand);
+        ImageView ivChevron = view.findViewById(R.id.iv_expand_chevron);
+
+        rowHeader.setOnClickListener(v -> {
+            AnimUtils.pressFeedback(rowHeader);
+            TransitionManager.beginDelayedTransition((ViewGroup) cardNextHour, new AutoTransition());
+            boolean expanding = expandContainer.getVisibility() != View.VISIBLE;
+            expandContainer.setVisibility(expanding ? View.VISIBLE : View.GONE);
+            MotionKit.rotateTo(ivChevron, expanding ? 180f : 0f);
+        });
+
+        view.findViewById(R.id.row_begin_prayer).setOnClickListener(v ->
+                Navigation.findNavController(v).navigate(R.id.prayerFragment));
+
+    }
+
+    private final androidx.lifecycle.MutableLiveData<Integer> day = new androidx.lifecycle.MutableLiveData<>();
+    private int lastSlot = -1;
+    private final Runnable clock = new Runnable() {
+        @Override public void run() {
+            View view = getView();
+            if (view == null) return;
+            Calendar now = Calendar.getInstance();
+            int key = now.get(Calendar.YEAR) * 1000 + now.get(Calendar.DAY_OF_YEAR);
+            if (day.getValue() == null || day.getValue() != key) {
+                day.setValue(key);
+                lastSlot = -1;
+                if (getActivity() instanceof MainActivity) {
+                    MainActivity activity = (MainActivity) requireActivity();
+                    activity.refreshHeaderStatus();
+                    activity.checkContent();
+                }
+            }
+            int slot = now.get(Calendar.HOUR_OF_DAY) * 60 + PrayerTimeCalculator.getNextHourIndex();
+            if (slot != lastSlot) {
+                updateClock(view);
+                lastSlot = slot;
+            }
+            view.postDelayed(this, 60000 - System.currentTimeMillis() % 60000);
+        }
+    };
+
+    @Override public void onPause() {
+        requireView().removeCallbacks(clock);
+        super.onPause();
+    }
+
+    private void updateClock(View view) {
+        // Greeting & Date
+        TextView tvGreeting = view.findViewById(R.id.tv_app_title);
+        int hourOfDay = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
+        if (hourOfDay < 12) {
+            tvGreeting.setText(R.string.greeting_morning);
+        } else if (hourOfDay < 18) {
+            tvGreeting.setText(R.string.greeting_afternoon);
+        } else {
+            tvGreeting.setText(R.string.greeting_evening);
+        }
+
+        TextView tvDate = view.findViewById(R.id.tv_date);
+        tvDate.setText(DateUtils.getTodayFormatted());
 
         // Next canonical hour
         TextView tvNextHour = view.findViewById(R.id.tv_next_hour);
         tvNextHour.setText(PrayerTimeCalculator.getNextHour(requireContext()));
 
-        View cardNextHour = view.findViewById(R.id.card_next_hour);
-        View rowHeader = view.findViewById(R.id.row_next_hour_header);
-        View expandContainer = view.findViewById(R.id.container_hours_expand);
-        ImageView ivChevron = view.findViewById(R.id.iv_expand_chevron);
         LinearLayout listHoursMini = view.findViewById(R.id.list_hours_mini);
 
+        listHoursMini.removeAllViews();
         List<PrayerTime> hours = PrayerTimeCalculator.getCanonicalHours(requireContext());
         int nextIndex = PrayerTimeCalculator.getNextHourIndex();
         for (int i = 0; i < hours.size(); i++) {
@@ -116,31 +165,27 @@ public class DashboardFragment extends Fragment {
             listHoursMini.addView(row);
         }
 
-        rowHeader.setOnClickListener(v -> {
-            AnimUtils.pressFeedback(rowHeader);
-            TransitionManager.beginDelayedTransition((ViewGroup) cardNextHour, new AutoTransition());
-            boolean expanding = expandContainer.getVisibility() != View.VISIBLE;
-            expandContainer.setVisibility(expanding ? View.VISIBLE : View.GONE);
-            MotionKit.rotateTo(ivChevron, expanding ? 180f : 0f);
-        });
-
-        view.findViewById(R.id.row_begin_prayer).setOnClickListener(v ->
-                Navigation.findNavController(v).navigate(R.id.prayerFragment));
-
         // Prayer times horizontal strip
         RecyclerView rvPrayerTimes = view.findViewById(R.id.rv_prayer_times);
         rvPrayerTimes.setLayoutManager(new LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false));
         PrayerTimeAdapter adapter = new PrayerTimeAdapter(hours);
         rvPrayerTimes.setAdapter(adapter);
 
+    }
+
+    private void bindDaily(View view) {
         // Prayer of the day (Warm Parchment Card)
         TextView tvPrayerOfDayName = view.findViewById(R.id.tv_prayer_of_day_name);
         TextView tvPrayerOfDayExcerpt = view.findViewById(R.id.tv_prayer_of_day_excerpt);
         View cardPrayerOfDay = view.findViewById(R.id.card_prayer_of_day);
         ImageButton btnSharePrayer = view.findViewById(R.id.btn_share_prayer_of_day);
-        viewModel.getPrayerOfTheDay().observe(getViewLifecycleOwner(), prayer -> {
+        androidx.lifecycle.Transformations.switchMap(day, key -> viewModel.getPrayerOfTheDay()).observe(getViewLifecycleOwner(), prayer -> {
             if (prayer == null) return;
             tvPrayerOfDayName.setText(prayer.name);
+            View note = view.findViewById(R.id.daily_note);
+            note.setVisibility(View.VISIBLE);
+            note.setOnClickListener(v -> PrayerJournalDialog.showAddDialog(requireContext(),
+                    DateUtils.getTodayFormatted() + " · " + prayer.name + "\n"));
             tvPrayerOfDayExcerpt.setText(prayer.content);
             btnSharePrayer.setOnClickListener(v -> {
                 AnimUtils.pressFeedback(btnSharePrayer);
@@ -162,12 +207,13 @@ public class DashboardFragment extends Fragment {
         ImageButton btnShareSaint = view.findViewById(R.id.btn_share_saint_of_day);
         View cardSaint = view.findViewById(R.id.card_saint_of_day);
         cardSaint.setOnClickListener(v -> Navigation.findNavController(v).navigate(R.id.saintFragment));
-        String today = new SimpleDateFormat("MMMM d", Locale.ENGLISH).format(new Date());
-        int dayOfYear = Calendar.getInstance().get(Calendar.DAY_OF_YEAR);
-
         SaintViewModel saintViewModel = new ViewModelProvider(this).get(SaintViewModel.class);
-        saintViewModel.getSaintSpotlight(today, dayOfYear).observe(getViewLifecycleOwner(), saint -> {
+        androidx.lifecycle.Transformations.switchMap(day, key -> {
+            String today = new SimpleDateFormat("MMMM d", Locale.ENGLISH).format(new Date());
+            return saintViewModel.getSaintSpotlight(today, key % 1000);
+        }).observe(getViewLifecycleOwner(), saint -> {
             if (saint != null) {
+                btnShareSaint.setVisibility(View.VISIBLE);
                 tvSaintKicker.setText(DateUtils.isFeastToday(saint.feastDate) ? R.string.saint_of_day : R.string.saint_featured);
                 tvSaintName.setText(saint.name);
                 tvSaintInitial.setText(SaintNames.initialOf(saint.name));
@@ -183,6 +229,7 @@ public class DashboardFragment extends Fragment {
                     ShareActions.shareSaint(requireContext(), getChildFragmentManager(), saint);
                 });
             } else {
+                cardSaint.setOnClickListener(v -> Navigation.findNavController(v).navigate(R.id.saintFragment));
                 tvSaintName.setText(R.string.no_saint_today_title);
                 tvSaintInitial.setText("☩");
                 tvSaintFeast.setText("");
@@ -195,6 +242,8 @@ public class DashboardFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
+        lastSlot = -1;
+        clock.run();
         if (getActivity() instanceof MainActivity) {
             ((MainActivity) getActivity()).refreshHeaderStatus();
         }

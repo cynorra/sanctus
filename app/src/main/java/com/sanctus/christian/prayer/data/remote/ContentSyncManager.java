@@ -19,7 +19,7 @@ import java.util.concurrent.Executors;
  * without a Play Store release. The bundled assets/seed/*.json (see SeedJsonLoader) remains the
  * offline-first baseline — this only overlays it once a network fetch succeeds.
  *
- * Cheap by design: one small "did anything change" read per app cold start
+ * Cheap by design: one small "did anything change" read at startup and on foreground checks
  * (content_meta/{prayers,saints}), and only pulls the full collection when the version differs
  * from what's already stored locally.
  */
@@ -27,7 +27,13 @@ public class ContentSyncManager {
     private static final String TAG = "ContentSyncManager";
     private static final String PREFS = "sanctus_prefs";
 
-    public static void syncIfNeeded(Context context) {
+    private static final java.util.concurrent.ExecutorService writer = Executors.newSingleThreadExecutor();
+    private static long nextCheck;
+
+    public static synchronized void syncIfNeeded(Context context) {
+        long now = android.os.SystemClock.elapsedRealtime();
+        if (now < nextCheck) return;
+        nextCheck = now + 15 * 60000L;
         FirebaseFirestore db = FirebaseFirestore.getInstance();
         checkAndSync(context.getApplicationContext(), db, "prayers");
         checkAndSync(context.getApplicationContext(), db, "saints");
@@ -37,7 +43,7 @@ public class ContentSyncManager {
         SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         String localVersion = prefs.getString("content_version_" + key, null);
 
-        db.collection("content_meta").document(key).get()
+        db.collection("content_meta").document(key).get(com.google.firebase.firestore.Source.SERVER)
             .addOnSuccessListener(snap -> {
                 String remoteVersion = snap.exists() ? snap.getString("version") : null;
                 if (remoteVersion == null || remoteVersion.equals(localVersion)) return;
@@ -52,8 +58,8 @@ public class ContentSyncManager {
     }
 
     private static void syncPrayers(Context context, FirebaseFirestore db, String remoteVersion) {
-        db.collection("prayers").get()
-            .addOnSuccessListener(qs -> Executors.newSingleThreadExecutor().execute(() -> {
+        db.collection("prayers").get(com.google.firebase.firestore.Source.SERVER)
+            .addOnSuccessListener(qs -> writer.execute(() -> {
                 PrayerDao dao = SanctusDatabase.getInstance(context).prayerDao();
                 for (QueryDocumentSnapshot doc : qs) {
                     String language = doc.getString("language");
@@ -84,8 +90,8 @@ public class ContentSyncManager {
     }
 
     private static void syncSaints(Context context, FirebaseFirestore db, String remoteVersion) {
-        db.collection("saints").get()
-            .addOnSuccessListener(qs -> Executors.newSingleThreadExecutor().execute(() -> {
+        db.collection("saints").get(com.google.firebase.firestore.Source.SERVER)
+            .addOnSuccessListener(qs -> writer.execute(() -> {
                 SaintDao dao = SanctusDatabase.getInstance(context).saintDao();
                 for (QueryDocumentSnapshot doc : qs) {
                     String language = doc.getString("language");

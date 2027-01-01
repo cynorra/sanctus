@@ -518,6 +518,17 @@
                     android:textStyle="bold"
                     android:textColor="@color/color_sepia_ink" />
             </LinearLayout>
+
+            <Button
+                android:id="@+id/daily_note"
+                style="?android:attr/borderlessButtonStyle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="@string/journal_add_new"
+                android:textAllCaps="false"
+                android:textColor="@color/color_sepia_ink"
+                android:visibility="gone" />
         </LinearLayout>
 
         <!-- 3-Column Quiet Sanctuary Dock -->

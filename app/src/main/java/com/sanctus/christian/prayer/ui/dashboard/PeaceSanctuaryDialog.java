@@ -196,7 +196,49 @@ public final class PeaceSanctuaryDialog {
             inOuter.start();
         };
 
-        AlertDialog dialog = new AlertDialog.Builder(ctx).setView(root).create();
+        android.widget.ScrollView scroll = new android.widget.ScrollView(ctx);
+        scroll.addView(root);
+        AlertDialog dialog = new AlertDialog.Builder(ctx).setView(scroll).create();
+        LinearLayout durations = new LinearLayout(ctx);
+        durations.setGravity(Gravity.CENTER);
+        root.addView(durations);
+        TextView remaining = new TextView(ctx);
+        remaining.setMinHeight((int) (48 * dp));
+        remaining.setGravity(Gravity.CENTER);
+        remaining.setVisibility(View.GONE);
+        remaining.setTextColor(0xFFF3C068);
+        root.addView(remaining);
+        final Runnable[] timer = new Runnable[1];
+        for (int minutes : new int[]{1, 5, 10}) {
+            TextView choice = new TextView(ctx);
+            choice.setText(String.format(Locale.ROOT, "%d:00", minutes));
+            choice.setGravity(Gravity.CENTER);
+            choice.setTextColor(0xFFF3C068);
+            choice.setTextSize(16);
+            durations.addView(choice, new LinearLayout.LayoutParams(0, (int)(48 * dp), 1f));
+            choice.setOnClickListener(v -> {
+                if (timer[0] != null) handler.removeCallbacks(timer[0]);
+                long end = android.os.SystemClock.elapsedRealtime() + minutes * 60000L;
+                timer[0] = new Runnable() {
+                    @Override public void run() {
+                        long left = end - android.os.SystemClock.elapsedRealtime();
+                        if (left <= 0) {
+                            dialog.dismiss();
+                            return;
+                        }
+                        long seconds = (left + 999) / 1000;
+                        remaining.setText(String.format(Locale.ROOT, "⏱ %02d:%02d  ×", seconds / 60, seconds % 60));
+                        handler.postDelayed(this, (left - 1) % 1000 + 1);
+                    }
+                };
+                remaining.setVisibility(View.VISIBLE);
+                timer[0].run();
+            });
+        }
+        remaining.setOnClickListener(v -> {
+            if (timer[0] != null) handler.removeCallbacks(timer[0]);
+            remaining.setVisibility(View.GONE);
+        });
         if (dialog.getWindow() != null) {
             dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
         }
@@ -207,7 +249,7 @@ public final class PeaceSanctuaryDialog {
             if (ttsHolder[0] == null) {
                 ttsHolder[0] = new TextToSpeech(ctx.getApplicationContext(), status -> {
                     if (status == TextToSpeech.SUCCESS && alive[0] && ttsHolder[0] != null) {
-                        ttsHolder[0].setLanguage(Locale.getDefault());
+                        ttsHolder[0].setLanguage(com.sanctus.christian.prayer.util.DateUtils.appLocale());
                         ttsHolder[0].setSpeechRate(0.84f);
                         ttsHolder[0].speak(speakText, TextToSpeech.QUEUE_FLUSH, null, "sanctus_peace");
                     }

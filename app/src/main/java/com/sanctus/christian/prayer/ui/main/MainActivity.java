@@ -191,8 +191,17 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        checkContent();
         if (adView != null) adView.resume();
         refreshHeaderStatus();
+    }
+
+    public void checkContent() {
+        try {
+            com.sanctus.christian.prayer.data.remote.ContentSyncManager.syncIfNeeded(this);
+        } catch (RuntimeException e) {
+            android.util.Log.w("MainActivity", "Content check unavailable", e);
+        }
     }
 
     private void setupSanctuaryHeader() {

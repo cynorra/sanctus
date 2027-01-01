@@ -65,7 +65,7 @@ public final class PrayerJournalDialog {
         TextView btnNew = createGoldPill(ctx, dp, ctx.getString(R.string.journal_add_new));
         btnNew.setOnClickListener(v -> {
             dialog.dismiss();
-            showAddDialog(ctx);
+            showAddDialog(ctx, "");
         });
         LinearLayout.LayoutParams newLp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, (int) (46 * dp));
@@ -171,7 +171,7 @@ public final class PrayerJournalDialog {
         presentDialog(dialog, root, dp);
     }
 
-    private static void showAddDialog(Context ctx) {
+    static void showAddDialog(Context ctx, String initial) {
         float dp = ctx.getResources().getDisplayMetrics().density;
         Dialog dialog = new Dialog(ctx);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
@@ -190,6 +190,8 @@ public final class PrayerJournalDialog {
 
         EditText et = new EditText(ctx);
         et.setHint(R.string.journal_input_hint);
+        et.setText(initial);
+        et.setSelection(et.length());
         et.setHintTextColor(0xFF8B83A8);
         et.setTextColor(0xFFF7F3FF);
         et.setTextSize(15f);
