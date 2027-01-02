@@ -28,7 +28,8 @@ public class DateUtils {
         Calendar cal = Calendar.getInstance();
         cal.set(Calendar.HOUR_OF_DAY, hour);
         cal.set(Calendar.MINUTE, minute);
-        return new SimpleDateFormat("hh:mm a", appLocale()).format(cal.getTime());
+        boolean h24 = android.text.format.DateFormat.is24HourFormat(SanctusApplication.getInstance());
+        return new SimpleDateFormat(h24 ? "HH:mm" : "h:mm a", appLocale()).format(cal.getTime());
     }
 
     /**

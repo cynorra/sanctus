@@ -12,6 +12,7 @@ import android.text.StaticLayout;
 import android.text.TextPaint;
 import androidx.core.content.FileProvider;
 import com.sanctus.christian.prayer.BuildConfig;
+import com.sanctus.christian.prayer.R;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -109,7 +110,7 @@ public class ShareCardGenerator {
         footerPaint.setTextSize(30f);
         footerPaint.setTypeface(Typeface.SANS_SERIF);
         footerPaint.setLetterSpacing(0.05f);
-        String footer = "✝  Sanctus: Christian Prayer";
+        String footer = "✝  " + context.getString(R.string.share_card_footer);
         canvas.drawText(footer, PADDING, h - PADDING - 40f, footerPaint);
 
         TextPaint linkPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);

@@ -1,24 +1,30 @@
 package com.sanctus.christian.prayer.service;
 
-import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
-import android.os.Build;
 import android.util.Log;
 import androidx.annotation.NonNull;
 import androidx.core.app.NotificationCompat;
 import com.google.firebase.messaging.FirebaseMessagingService;
 import com.google.firebase.messaging.RemoteMessage;
 import com.sanctus.christian.prayer.R;
+import com.sanctus.christian.prayer.SanctusApplication;
+import com.sanctus.christian.prayer.data.local.SanctusDatabase;
+import com.sanctus.christian.prayer.data.local.dao.PrayerDao;
+import com.sanctus.christian.prayer.data.local.entity.PrayerEntity;
+import com.sanctus.christian.prayer.data.repository.SettingsRepository;
 import com.sanctus.christian.prayer.ui.main.MainActivity;
+import com.sanctus.christian.prayer.util.LanguageManager;
+import com.sanctus.christian.prayer.util.NotificationChannels;
+import com.sanctus.christian.prayer.util.Tradition;
+import java.util.Calendar;
+import java.util.List;
 
 public class SanctusFirebaseMessagingService extends FirebaseMessagingService {
 
     private static final String TAG = "SanctusFCM";
-    public static final String FCM_CHANNEL_ID = "fcm_push_notifications";
-
     @Override
     public void onNewToken(@NonNull String token) {
         super.onNewToken(token);
@@ -67,27 +73,42 @@ public class SanctusFirebaseMessagingService extends FirebaseMessagingService {
             saintFeast = remoteMessage.getData().get("saint_feast_date");
         }
 
-        if (title != null || body != null) {
-            sendNotification(title != null ? title : getString(R.string.app_name), body != null ? body : "",
-                    prayerName, language, saintName, saintFeast);
+        if (title == null && body == null) return;
+        SettingsRepository settings = SanctusApplication.getInstance().getSettingsRepository();
+        // The topic unsubscribe can lag behind the switch (offline), so the switch wins.
+        if (!settings.isNotificationsEnabled()) return;
+
+        String appLanguage = settings.getLanguage();
+        Context localized = LanguageManager.applyLanguage(this, appLanguage);
+        // The daily push is written in English only. Other app languages get their own text and
+        // today's prayer from the local library instead.
+        if (!"en".equals(appLanguage)) {
+            title = localized.getString(R.string.push_daily_title);
+            PrayerEntity prayer = todaysPrayer(appLanguage, Tradition.filterValue(settings.getTradition()));
+            body = prayer != null ? localized.getString(R.string.notification_pray_today, prayer.name) : "";
+            prayerName = prayer != null ? prayer.name : null;
+            language = prayer != null ? prayer.language : null;
+            saintName = null;
+            saintFeast = null;
         }
+        NotificationChannels.ensure(this, appLanguage);
+        sendNotification(title != null ? title : getString(R.string.app_name), body != null ? body : "",
+                prayerName, language, saintName, saintFeast);
+    }
+
+    /** The same day-of-year pick the dashboard's "Prayer of the Day" uses. Runs on FCM's worker thread. */
+    private PrayerEntity todaysPrayer(String language, String tradition) {
+        PrayerDao dao = SanctusDatabase.getInstance(this).prayerDao();
+        List<PrayerEntity> list = dao.listAll(language, tradition);
+        if (list.isEmpty()) list = dao.listAll("en", tradition);
+        if (list.isEmpty()) return null;
+        return list.get(Calendar.getInstance().get(Calendar.DAY_OF_YEAR) % list.size());
     }
 
     private void sendNotification(String title, String messageBody, String deepLinkPrayerName, String deepLinkLanguage,
                                   String deepLinkSaintName, String deepLinkSaintFeast) {
         NotificationManager notificationManager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
         if (notificationManager == null) return;
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            NotificationChannel channel = new NotificationChannel(
-                    FCM_CHANNEL_ID,
-                    "Announcements & Daily Inspiration",
-                    NotificationManager.IMPORTANCE_HIGH
-            );
-            channel.setDescription("Push notifications for daily verses, saints, and updates");
-            channel.enableVibration(true);
-            notificationManager.createNotificationChannel(channel);
-        }
 
         Intent intent = new Intent(this, MainActivity.class);
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
@@ -107,7 +128,7 @@ public class SanctusFirebaseMessagingService extends FirebaseMessagingService {
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
         );
 
-        NotificationCompat.Builder notificationBuilder = new NotificationCompat.Builder(this, FCM_CHANNEL_ID)
+        NotificationCompat.Builder notificationBuilder = new NotificationCompat.Builder(this, NotificationChannels.PUSH)
                 .setSmallIcon(R.drawable.ic_cross)
                 .setContentTitle(title)
                 .setContentText(messageBody)

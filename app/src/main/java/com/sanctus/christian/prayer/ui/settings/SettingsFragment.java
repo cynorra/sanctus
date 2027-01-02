@@ -30,6 +30,7 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.app.NotificationManagerCompat;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.navigation.Navigation;
@@ -56,6 +57,7 @@ public class SettingsFragment extends Fragment {
     private MaterialSwitch switchNotif;
     private View containerHours;
     private View rowExactAlarm;
+    private View rowNotifBlocked;
 
     private final ActivityResultLauncher<String> notifPermissionLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
@@ -63,6 +65,10 @@ public class SettingsFragment extends Fragment {
                     applyNotificationsEnabled(true);
                 } else {
                     switchNotif.setChecked(false);
+                    // After a second refusal Android stops asking, so send the user to settings.
+                    if (!shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)) {
+                        openNotificationSettings();
+                    }
                 }
             });
 
@@ -129,6 +135,8 @@ public class SettingsFragment extends Fragment {
         containerHours = view.findViewById(R.id.container_hour_times);
         buildHourRows((ViewGroup) containerHours);
         containerHours.setVisibility(switchNotif.isChecked() ? View.VISIBLE : View.GONE);
+        rowNotifBlocked = view.findViewById(R.id.row_notif_blocked);
+        rowNotifBlocked.setOnClickListener(v -> openNotificationSettings());
         rowExactAlarm = view.findViewById(R.id.row_exact_alarm);
         rowExactAlarm.setOnClickListener(v -> {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -181,7 +189,7 @@ public class SettingsFragment extends Fragment {
 
         // Version
         TextView tvVersion = view.findViewById(R.id.tv_version);
-        tvVersion.setText("Sanctus v" + BuildConfig.VERSION_NAME);
+        tvVersion.setText(getString(R.string.version_fmt, BuildConfig.VERSION_NAME));
     }
 
     private void setupScriptureTranslationTiles(View root) {
@@ -498,6 +506,25 @@ public class SettingsFragment extends Fragment {
     public void onResume() {
         super.onResume();
         updateExactAlarmRow();
+        updateBlockedRow();
+    }
+
+    /** The switch can be on while Android itself blocks every notification; say so. */
+    private void updateBlockedRow() {
+        if (rowNotifBlocked == null) return;
+        boolean blocked = switchNotif.isChecked()
+                && !NotificationManagerCompat.from(requireContext()).areNotificationsEnabled();
+        rowNotifBlocked.setVisibility(blocked ? View.VISIBLE : View.GONE);
+    }
+
+    private void openNotificationSettings() {
+        Context ctx = requireContext();
+        Intent intent = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                ? new Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                        .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, ctx.getPackageName())
+                : new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        Uri.parse("package:" + ctx.getPackageName()));
+        startActivity(intent);
     }
 
     private void updateExactAlarmRow() {
@@ -571,6 +598,7 @@ public class SettingsFragment extends Fragment {
         settingsRepo.setNotificationsEnabled(enabled);
         containerHours.setVisibility(enabled ? View.VISIBLE : View.GONE);
         updateExactAlarmRow();
+        updateBlockedRow();
         if (enabled) {
             PrayerAlarmManager.scheduleAll(requireContext());
             FirebaseMessaging.getInstance().subscribeToTopic(SanctusApplication.ENGAGEMENT_TOPIC);

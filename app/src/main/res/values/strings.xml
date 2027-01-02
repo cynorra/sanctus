@@ -458,4 +458,17 @@
     <string name="saved_prayers_empty">Tap the heart on a prayer to save it here.</string>
     <string name="speech_unavailable">Audio is unavailable for this language.</string>
     <string name="prayer_category_language" translatable="false">%1$s · %2$s</string>
+    <string name="channel_hours_name">Prayer reminders</string>
+    <string name="channel_hours_desc">Reminders at the canonical hours you choose</string>
+    <string name="channel_push_name">Daily inspiration</string>
+    <string name="channel_push_desc">Daily prayers, saints and feast days</string>
+    <string name="push_daily_title">A moment for prayer</string>
+    <string name="notif_blocked_title">Notifications are turned off</string>
+    <string name="notif_blocked_desc">Your phone is blocking them, so no reminder can arrive. Tap to allow.</string>
+    <string name="version_fmt" translatable="false">Sanctus v%1$s</string>
+    <string name="plans_eyebrow">GUIDED JOURNEYS</string>
+    <string name="journal_eyebrow">SANCTUARY JOURNAL</string>
+    <string name="share_card_footer">Sanctus: Christian Prayer</string>
+    <string name="cd_cross">Cross</string>
+    <string name="nav_invite">Invite</string>
 </resources>

@@ -56,9 +56,14 @@ public class SettingsRepository {
 
     /** Minutes after local midnight at which hour {@code index} (0 = Lauds .. 5 = Compline) fires. */
     public int getHourMinutes(int index) { return prefs.getInt("hour_min_" + index, DEFAULT_HOUR_MINUTES[index]); }
-    public void setHourMinutes(int index, int minutes) { prefs.edit().putInt("hour_min_" + index, minutes).apply(); }
+    public void setHourMinutes(int index, int minutes) { prefs.edit().putInt("hour_min_" + index, minutes).remove("hour_armed_" + index).apply(); }
     public boolean isHourEnabled(int index) { return prefs.getBoolean("hour_on_" + index, true); }
-    public void setHourEnabled(int index, boolean on) { prefs.edit().putBoolean("hour_on_" + index, on).apply(); }
+    public void setHourEnabled(int index, boolean on) { prefs.edit().putBoolean("hour_on_" + index, on).remove("hour_armed_" + index).apply(); }
+    public long getArmedAt(int index) { return prefs.getLong("hour_armed_" + index, 0); }
+    public void setArmedAt(int index, long millis) { prefs.edit().putLong("hour_armed_" + index, millis).apply(); }
+    public void clearArmedAt(int index) { prefs.edit().remove("hour_armed_" + index).apply(); }
+    public long getDeliveredAt(int index) { return prefs.getLong("hour_delivered_" + index, 0); }
+    public void setDeliveredAt(int index, long millis) { prefs.edit().putLong("hour_delivered_" + index, millis).apply(); }
 
     public int getTextSize() { return prefs.getInt("text_size", 16); }
     public void setTextSize(int size) { prefs.edit().putInt("text_size", size).apply(); }

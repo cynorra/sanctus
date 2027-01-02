@@ -16,6 +16,7 @@ import com.sanctus.christian.prayer.service.PrayerAlarmManager;
 import com.sanctus.christian.prayer.ui.main.MainActivity;
 import com.sanctus.christian.prayer.util.DateUtils;
 import com.sanctus.christian.prayer.util.LanguageManager;
+import com.sanctus.christian.prayer.util.NotificationChannels;
 import com.sanctus.christian.prayer.util.Tradition;
 import com.sanctus.christian.prayer.widget.PrayerWidgetProvider;
 import java.text.SimpleDateFormat;
@@ -32,8 +33,6 @@ import java.util.concurrent.Executors;
  */
 public class PrayerNotificationReceiver extends BroadcastReceiver {
 
-    private static final String CHANNEL_ID = "prayer_times";
-
     // Which prayer category suits each hour, ordered Lauds..Compline.
     private static final String[] HOUR_CATEGORY = {
         "morning", "devotional", "scripture", "devotional", "evening", "evening"};
@@ -43,6 +42,13 @@ public class PrayerNotificationReceiver extends BroadcastReceiver {
         final Context app = context.getApplicationContext();
         final int index = Math.max(0, Math.min(SettingsRepository.HOUR_COUNT - 1,
                 intent.getIntExtra(PrayerAlarmManager.EXTRA_HOUR_INDEX, 0)));
+        // Marked delivered on the main thread, before anything can re-arm this hour again.
+        SettingsRepository prefs = SanctusApplication.getInstance().getSettingsRepository();
+        long scheduledAt = intent.getLongExtra(PrayerAlarmManager.EXTRA_SCHEDULED_AT, 0);
+        if (scheduledAt > 0) {
+            if (prefs.getDeliveredAt(index) >= scheduledAt) return;
+            prefs.setDeliveredAt(index, scheduledAt);
+        }
         final PendingResult result = goAsync();
         Executors.newSingleThreadExecutor().execute(() -> {
             try {
@@ -94,7 +100,7 @@ public class PrayerNotificationReceiver extends BroadcastReceiver {
         PendingIntent pi = PendingIntent.getActivity(context, reqCode, open,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
-        NotificationCompat.Builder builder = new NotificationCompat.Builder(context, CHANNEL_ID)
+        NotificationCompat.Builder builder = new NotificationCompat.Builder(context, NotificationChannels.PRAYER_TIMES)
                 .setSmallIcon(R.drawable.ic_cross)
                 .setContentTitle(titles[index])
                 .setContentText(body.toString().replace('\n', ' '))

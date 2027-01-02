@@ -44,7 +44,7 @@ public final class PrayerJournalDialog {
         LinearLayout root = createSheetContainer(ctx, dp);
 
         TextView eyebrow = new TextView(ctx);
-        eyebrow.setText("SANCTUARY JOURNAL");
+        eyebrow.setText(R.string.journal_eyebrow);
         eyebrow.setTextSize(11f);
         eyebrow.setLetterSpacing(0.18f);
         eyebrow.setTypeface(Typeface.DEFAULT_BOLD);

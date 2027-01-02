@@ -22,6 +22,10 @@ public interface PrayerDao {
     @Query("SELECT * FROM prayers WHERE category = :category AND language = :lang AND (:tradition = '' OR tradition = 'all' OR (',' || tradition || ',') LIKE '%,' || :tradition || ',%') ORDER BY name ASC")
     List<PrayerEntity> listByCategory(String category, String lang, String tradition);
 
+    /** Blocking; same rows and order as the dashboard's "Prayer of the Day", exact language only. */
+    @Query("SELECT * FROM prayers WHERE language = :lang AND (:tradition = '' OR tradition = 'all' OR (',' || tradition || ',') LIKE '%,' || :tradition || ',%') ORDER BY name ASC")
+    List<PrayerEntity> listAll(String lang, String tradition);
+
     @Query("SELECT * FROM prayers WHERE isFavorite = 1 AND language = :lang")
     LiveData<List<PrayerEntity>> getFavoritePrayers(String lang);
 

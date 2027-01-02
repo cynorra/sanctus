@@ -41,7 +41,7 @@ public final class GuidedPlansDialog {
         LinearLayout root = createSheetContainer(ctx, dp);
 
         TextView eyebrow = new TextView(ctx);
-        eyebrow.setText("GUIDED JOURNEYS");
+        eyebrow.setText(R.string.plans_eyebrow);
         eyebrow.setTextSize(11f);
         eyebrow.setLetterSpacing(0.18f);
         eyebrow.setTypeface(Typeface.DEFAULT_BOLD);

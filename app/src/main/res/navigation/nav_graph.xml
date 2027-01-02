@@ -28,7 +28,7 @@
 
     <fragment android:id="@+id/prayerDetailFragment"
         android:name="com.sanctus.christian.prayer.ui.prayer.PrayerDetailFragment"
-        android:label="Prayer">
+        android:label="@string/nav_prayers">
         <argument android:name="prayer_id" app:argType="integer" android:defaultValue="-1"/>
     </fragment>
 
@@ -57,7 +57,7 @@
 
     <fragment android:id="@+id/saintDetailFragment"
         android:name="com.sanctus.christian.prayer.ui.saint.SaintDetailFragment"
-        android:label="Saint">
+        android:label="@string/nav_saints">
         <argument android:name="saint_id" app:argType="integer" android:defaultValue="-1"/>
     </fragment>
 
@@ -84,6 +84,6 @@
 
     <fragment android:id="@+id/inviteFragment"
         android:name="com.sanctus.christian.prayer.ui.invite.InviteFragment"
-        android:label="Invite"/>
+        android:label="@string/nav_invite"/>
 
 </navigation>

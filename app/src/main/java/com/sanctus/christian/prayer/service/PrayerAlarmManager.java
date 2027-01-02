@@ -18,6 +18,7 @@ public class PrayerAlarmManager {
 
     public static final int REQUEST_BASE = 1001;
     public static final String EXTRA_HOUR_INDEX = "hour_index";
+    public static final String EXTRA_SCHEDULED_AT = "scheduled_at";
 
     /** Re-arms every enabled hour and cancels the disabled ones. Safe to call any time. */
     public static void scheduleAll(Context context) {
@@ -26,7 +27,7 @@ public class PrayerAlarmManager {
         SettingsRepository settings = SanctusApplication.getInstance().getSettingsRepository();
         for (int i = 0; i < SettingsRepository.HOUR_COUNT; i++) {
             if (settings.isHourEnabled(i)) {
-                schedule(context, am, i, settings.getHourMinutes(i));
+                schedule(context, am, settings, i);
             } else {
                 cancel(context, am, i);
             }
@@ -40,19 +41,20 @@ public class PrayerAlarmManager {
                 flags | PendingIntent.FLAG_IMMUTABLE);
     }
 
-    private static void schedule(Context context, AlarmManager am, int index, int minutesOfDay) {
-        Calendar cal = Calendar.getInstance();
-        cal.set(Calendar.HOUR_OF_DAY, minutesOfDay / 60);
-        cal.set(Calendar.MINUTE, minutesOfDay % 60);
-        cal.set(Calendar.SECOND, 0);
-        cal.set(Calendar.MILLISECOND, 0);
-        if (!cal.after(Calendar.getInstance())) cal.add(Calendar.DAY_OF_YEAR, 1);
+    private static void schedule(Context context, AlarmManager am, SettingsRepository settings, int index) {
+        long at = ReminderTimes.nextTrigger(Calendar.getInstance(), settings.getHourMinutes(index),
+                settings.getArmedAt(index), settings.getDeliveredAt(index));
+        settings.setArmedAt(index, at);
 
-        PendingIntent pi = pendingIntent(context, index, PendingIntent.FLAG_UPDATE_CURRENT);
+        Intent intent = new Intent(context, PrayerNotificationReceiver.class);
+        intent.putExtra(EXTRA_HOUR_INDEX, index);
+        intent.putExtra(EXTRA_SCHEDULED_AT, at);
+        PendingIntent pi = PendingIntent.getBroadcast(context, REQUEST_BASE + index, intent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         if (canScheduleExact(am)) {
-            am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, cal.getTimeInMillis(), pi);
+            am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
         } else {
-            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, cal.getTimeInMillis(), pi);
+            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
         }
     }
 
@@ -77,6 +79,10 @@ public class PrayerAlarmManager {
     public static void cancelAll(Context context) {
         AlarmManager am = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
         if (am == null) return;
-        for (int i = 0; i < SettingsRepository.HOUR_COUNT; i++) cancel(context, am, i);
+        SettingsRepository settings = SanctusApplication.getInstance().getSettingsRepository();
+        for (int i = 0; i < SettingsRepository.HOUR_COUNT; i++) {
+            cancel(context, am, i);
+            settings.clearArmedAt(i);
+        }
     }
 }

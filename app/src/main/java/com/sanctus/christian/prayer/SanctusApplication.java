@@ -4,9 +4,7 @@ import android.app.Activity;
 import android.app.Application;
 import android.os.Bundle;
 import com.sanctus.christian.prayer.util.Tradition;
-import android.app.NotificationChannel;
-import android.app.NotificationManager;
-import android.os.Build;
+import com.sanctus.christian.prayer.util.NotificationChannels;
 import android.util.Log;
 import com.sanctus.christian.prayer.R;
 import com.sanctus.christian.prayer.data.local.DatabaseInitializer;
@@ -35,6 +33,9 @@ public class SanctusApplication extends Application {
                 SettingsRepository settings = getSettingsRepository();
                 if (settings != null) {
                     applyAppLocale();
+                    // A language change restarts the activity, not the process.
+                    NotificationChannels.ensure(SanctusApplication.this, settings.getLanguage());
+                    com.sanctus.christian.prayer.widget.PrayerWidgetProvider.refreshAll(SanctusApplication.this);
                     activity.getTheme().applyStyle(Tradition.themeOverlay(settings.getTradition()), true);
                 }
             }
@@ -58,27 +59,10 @@ public class SanctusApplication extends Application {
         }
 
         // Notification channels
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            try {
-                NotificationManager nm = getSystemService(NotificationManager.class);
-                if (nm != null) {
-                    NotificationChannel ch1 = new NotificationChannel(
-                            "prayer_times", "Canonical Hours",
-                            NotificationManager.IMPORTANCE_HIGH);
-                    ch1.setDescription("Daily canonical hour prayer reminders");
-                    ch1.enableVibration(true);
-                    nm.createNotificationChannel(ch1);
-
-                    NotificationChannel ch2 = new NotificationChannel(
-                            "fcm_push_notifications", "Announcements & Daily Inspiration",
-                            NotificationManager.IMPORTANCE_HIGH);
-                    ch2.setDescription("Push notifications for daily verses, saints, and updates");
-                    ch2.enableVibration(true);
-                    nm.createNotificationChannel(ch2);
-                }
-            } catch (Exception e) {
-                Log.e(TAG, "Notification channel failed", e);
-            }
+        try {
+            NotificationChannels.ensure(this, getSettingsRepository().getLanguage());
+        } catch (Exception e) {
+            Log.e(TAG, "Notification channel failed", e);
         }
 
         // Seed DB (bundled JSON — offline-first baseline)

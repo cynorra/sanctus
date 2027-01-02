@@ -404,4 +404,16 @@
     <string name="library_lectio">Lectio Divina (İngilizce)</string>
     <string name="saved_prayers_empty">Bir duayı buraya kaydetmek için kalbe dokun.</string>
     <string name="speech_unavailable">Bu dil için sesli okuma kullanılamıyor.</string>
+    <string name="channel_hours_name">Dua hatırlatıcıları</string>
+    <string name="channel_hours_desc">Seçtiğiniz dua saatlerinde hatırlatma</string>
+    <string name="channel_push_name">Günlük ilham</string>
+    <string name="channel_push_desc">Günlük dualar, azizler ve bayram günleri</string>
+    <string name="push_daily_title">Dua için bir an</string>
+    <string name="notif_blocked_title">Bildirimler kapalı</string>
+    <string name="notif_blocked_desc">Telefonunuz engellediği için hatırlatma gelemez. İzin vermek için dokunun.</string>
+    <string name="plans_eyebrow">REHBERLİ YOLCULUKLAR</string>
+    <string name="journal_eyebrow">DUA GÜNLÜĞÜ</string>
+    <string name="share_card_footer">Sanctus: Hristiyan Duaları</string>
+    <string name="cd_cross">Haç</string>
+    <string name="nav_invite">Davet et</string>
 </resources>
