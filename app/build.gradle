@@ -13,8 +13,8 @@ android {
         applicationId "com.sanctus.christian.prayer"
         minSdk 24
         targetSdk 36
-        versionCode 26
-        versionName "2.3.2"
+        versionCode 27
+        versionName "2.3.3"
 
         javaCompileOptions {
             annotationProcessorOptions {

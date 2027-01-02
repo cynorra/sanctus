@@ -41,7 +41,6 @@ import com.google.android.material.timepicker.MaterialTimePicker;
 import com.google.android.material.timepicker.TimeFormat;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
-import com.google.firebase.messaging.FirebaseMessaging;
 import com.sanctus.christian.prayer.BuildConfig;
 import com.sanctus.christian.prayer.R;
 import com.sanctus.christian.prayer.SanctusApplication;
@@ -601,10 +600,8 @@ public class SettingsFragment extends Fragment {
         updateBlockedRow();
         if (enabled) {
             PrayerAlarmManager.scheduleAll(requireContext());
-            FirebaseMessaging.getInstance().subscribeToTopic(SanctusApplication.ENGAGEMENT_TOPIC);
         } else {
             PrayerAlarmManager.cancelAll(requireContext());
-            FirebaseMessaging.getInstance().unsubscribeFromTopic(SanctusApplication.ENGAGEMENT_TOPIC);
         }
     }
 

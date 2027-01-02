@@ -89,14 +89,12 @@ public class SanctusApplication extends Application {
             Log.e(TAG, "Alarm schedule failed", e);
         }
 
-        // Engagement push topic (see scripts/send-daily-engagement-notification.js +
-        // .github/workflows/send-engagement-notification.yml for the sender side).
+        // The daily message is now scheduled on the device (PrayerAlarmManager). The server push to
+        // this topic only serves older versions, so leave it.
         try {
-            if (settingsRepository != null && settingsRepository.isNotificationsEnabled()) {
-                FirebaseMessaging.getInstance().subscribeToTopic(ENGAGEMENT_TOPIC);
-            }
+            FirebaseMessaging.getInstance().unsubscribeFromTopic(ENGAGEMENT_TOPIC);
         } catch (Exception e) {
-            Log.e(TAG, "Engagement topic subscribe failed", e);
+            Log.e(TAG, "Engagement topic unsubscribe failed", e);
         }
     }
 

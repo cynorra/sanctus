@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- English-only texts of the daily notification; other languages use push_daily_title and today's prayer. -->
+<resources>
+    <string-array name="daily_titles" translatable="false">
+        <item>Take a moment to pray today 🙏</item>
+        <item>Your prayer of the day is waiting</item>
+        <item>Start your day in peace with Sanctus</item>
+        <item>Give God one minute today</item>
+        <item>Have you read today\'s prayer?</item>
+        <item>A new day, a new moment for prayer</item>
+        <item>Open your heart to Him today</item>
+        <item>A quiet minute with God 🕊️</item>
+        <item>Pause. Breathe. Pray.</item>
+        <item>Today\'s prayer is ready for you</item>
+        <item>Bring this day to God</item>
+        <item>Let prayer lead your morning</item>
+        <item>One prayer, one peaceful moment</item>
+        <item>God is listening - talk to Him today</item>
+        <item>A small prayer for a big day</item>
+        <item>Start with gratitude today 🙏</item>
+        <item>Make room for prayer today</item>
+        <item>Your daily bread for the soul</item>
+        <item>Slow down and pray with us</item>
+        <item>A prayer to carry through your day</item>
+        <item>Rest your heart in prayer</item>
+        <item>Peace begins with a prayer</item>
+        <item>Walk with God today</item>
+        <item>Lift your worries to Him</item>
+        <item>Before the day gets busy…</item>
+        <item>A moment of stillness awaits ✝️</item>
+        <item>Pray with the Church today</item>
+        <item>Close the day with a prayer 🌙</item>
+    </string-array>
+    <string-array name="daily_saint_titles" translatable="false">
+        <item>Saint of the day</item>
+        <item>Meet today\'s saint</item>
+        <item>Remembering a saint today</item>
+        <item>Walk with the saints today</item>
+        <item>A friend in heaven: today\'s saint</item>
+    </string-array>
+    <string name="daily_event_ash_wednesday" translatable="false">Ash Wednesday: Lent begins 🙏</string>
+    <string name="daily_event_ash_wednesday_body" translatable="false">Forty days of prayer, fasting and almsgiving. Begin with a prayer of repentance today.</string>
+    <string name="daily_event_lent_1" translatable="false">First Sunday of Lent</string>
+    <string name="daily_event_lent_body" translatable="false">Keep your Lenten journey steady — take a quiet minute of prayer today.</string>
+    <string name="daily_event_lent_2" translatable="false">Second Sunday of Lent</string>
+    <string name="daily_event_lent_3" translatable="false">Third Sunday of Lent</string>
+    <string name="daily_event_lent_4" translatable="false">Fourth Sunday of Lent</string>
+    <string name="daily_event_palm_sunday" translatable="false">Palm Sunday</string>
+    <string name="daily_event_palm_sunday_body" translatable="false">Holy Week begins. Walk with Jesus into Jerusalem in prayer today.</string>
+    <string name="daily_event_holy_thursday" translatable="false">Holy Thursday</string>
+    <string name="daily_event_holy_thursday_body" translatable="false">The Lord\'s Supper. Spend a few quiet minutes with Him tonight.</string>
+    <string name="daily_event_good_friday" translatable="false">Good Friday</string>
+    <string name="daily_event_good_friday_body" translatable="false">Be still at the foot of the Cross today.</string>
+    <string name="daily_event_holy_saturday" translatable="false">Holy Saturday</string>
+    <string name="daily_event_holy_saturday_body" translatable="false">A day of waiting and silence before the joy of Easter.</string>
+    <string name="daily_event_easter" translatable="false">He is risen! Happy Easter ✝️</string>
+    <string name="daily_event_easter_body" translatable="false">Christ is risen, alleluia! Celebrate the day with a prayer of thanksgiving.</string>
+    <string name="daily_event_divine_mercy" translatable="false">Divine Mercy Sunday</string>
+    <string name="daily_event_divine_mercy_body" translatable="false">Rest in God\'s mercy today. Jesus, I trust in You.</string>
+    <string name="daily_event_ascension" translatable="false">Ascension of the Lord</string>
+    <string name="daily_event_ascension_body" translatable="false">Christ ascends in glory. Lift your heart to heaven in prayer today.</string>
+    <string name="daily_event_pentecost" translatable="false">Pentecost Sunday 🕊️</string>
+    <string name="daily_event_pentecost_body" translatable="false">Come, Holy Spirit! Ask for His gifts in prayer today.</string>
+    <string name="daily_event_advent_1" translatable="false">First Sunday of Advent</string>
+    <string name="daily_event_advent_first_body" translatable="false">A new Church year begins. Prepare your heart for Christmas in prayer.</string>
+    <string name="daily_event_advent_2" translatable="false">Second Sunday of Advent</string>
+    <string name="daily_event_advent_body" translatable="false">Keep watching and waiting. Take a quiet minute of prayer today.</string>
+    <string name="daily_event_advent_3" translatable="false">Third Sunday of Advent</string>
+    <string name="daily_event_advent_4" translatable="false">Fourth Sunday of Advent</string>
+    <string name="daily_event_mother_of_god" translatable="false">Mary, Mother of God</string>
+    <string name="daily_event_mother_of_god_body" translatable="false">Begin the new year with Mary. Entrust the year ahead to God in prayer.</string>
+    <string name="daily_event_epiphany" translatable="false">Epiphany of the Lord</string>
+    <string name="daily_event_epiphany_body" translatable="false">The Magi found the newborn King. Seek Him in prayer today.</string>
+    <string name="daily_event_annunciation" translatable="false">The Annunciation</string>
+    <string name="daily_event_annunciation_body" translatable="false">Mary said yes. Pray the Angelus today.</string>
+    <string name="daily_event_assumption" translatable="false">The Assumption of Mary</string>
+    <string name="daily_event_assumption_body" translatable="false">Mary is taken up into heaven. Pray a Hail Mary today.</string>
+    <string name="daily_event_all_saints" translatable="false">All Saints\' Day</string>
+    <string name="daily_event_all_saints_body" translatable="false">Celebrate the saints in glory — and the call to holiness for us all.</string>
+    <string name="daily_event_all_souls" translatable="false">All Souls\' Day</string>
+    <string name="daily_event_all_souls_body" translatable="false">Remember the faithful departed in prayer today.</string>
+    <string name="daily_event_immaculate_conception" translatable="false">The Immaculate Conception</string>
+    <string name="daily_event_immaculate_conception_body" translatable="false">Honor Mary, full of grace, with a prayer today.</string>
+    <string name="daily_event_christmas_eve" translatable="false">Christmas Eve</string>
+    <string name="daily_event_christmas_eve_body" translatable="false">Tonight we wait with joy. Spend a quiet moment in prayer.</string>
+    <string name="daily_event_christmas" translatable="false">Merry Christmas ✝️</string>
+    <string name="daily_event_christmas_body" translatable="false">Glory to God in the highest! A savior is born. Celebrate with a prayer of thanksgiving.</string>
+    <string name="daily_body_1" translatable="false">%1$s — %2$s</string>
+    <string name="daily_body_2" translatable="false">“%2$s” — %1$s</string>
+    <string name="daily_body_3" translatable="false">Today\'s prayer: %1$s</string>
+    <string name="daily_body_4" translatable="false">%1$s: %2$s</string>
+    <string name="daily_saint_body" translatable="false">%1$s — %2$s</string>
+</resources>

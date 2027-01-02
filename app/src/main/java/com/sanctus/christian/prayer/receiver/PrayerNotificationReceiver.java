@@ -12,6 +12,7 @@ import com.sanctus.christian.prayer.data.local.SanctusDatabase;
 import com.sanctus.christian.prayer.data.local.entity.PrayerEntity;
 import com.sanctus.christian.prayer.data.local.entity.SaintEntity;
 import com.sanctus.christian.prayer.data.repository.SettingsRepository;
+import com.sanctus.christian.prayer.service.DailyNotification;
 import com.sanctus.christian.prayer.service.PrayerAlarmManager;
 import com.sanctus.christian.prayer.ui.main.MainActivity;
 import com.sanctus.christian.prayer.util.DateUtils;
@@ -27,7 +28,7 @@ import java.util.Locale;
 import java.util.concurrent.Executors;
 
 /**
- * Fires the reminder for one canonical hour. The text names a real prayer for that hour (and, at
+ * Fires the daily message, or the reminder for one canonical hour. The text names a real prayer for that hour (and, at
  * Lauds, the saint of the day) and tapping it opens that prayer, so the notification is a reason
  * to open the app rather than a bare "time to pray".
  */
@@ -40,7 +41,7 @@ public class PrayerNotificationReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context context, Intent intent) {
         final Context app = context.getApplicationContext();
-        final int index = Math.max(0, Math.min(SettingsRepository.HOUR_COUNT - 1,
+        final int index = Math.max(0, Math.min(PrayerAlarmManager.DAILY_INDEX,
                 intent.getIntExtra(PrayerAlarmManager.EXTRA_HOUR_INDEX, 0)));
         // Marked delivered on the main thread, before anything can re-arm this hour again.
         SettingsRepository prefs = SanctusApplication.getInstance().getSettingsRepository();
@@ -55,8 +56,12 @@ public class PrayerNotificationReceiver extends BroadcastReceiver {
                 SettingsRepository settings = SanctusApplication.getInstance().getSettingsRepository();
                 // Re-arm tomorrow first so a failure below never silences later reminders.
                 if (settings.isNotificationsEnabled()) PrayerAlarmManager.scheduleAll(app);
-                if (settings.isNotificationsEnabled() && settings.isHourEnabled(index)) {
-                    post(app, settings, index);
+                if (settings.isNotificationsEnabled()) {
+                    if (index == PrayerAlarmManager.DAILY_INDEX) {
+                        DailyNotification.post(app, settings);
+                    } else if (settings.isHourEnabled(index)) {
+                        post(app, settings, index);
+                    }
                 }
                 PrayerWidgetProvider.refreshAll(app);
             } finally {

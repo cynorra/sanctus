@@ -11,16 +11,9 @@ import com.google.firebase.messaging.FirebaseMessagingService;
 import com.google.firebase.messaging.RemoteMessage;
 import com.sanctus.christian.prayer.R;
 import com.sanctus.christian.prayer.SanctusApplication;
-import com.sanctus.christian.prayer.data.local.SanctusDatabase;
-import com.sanctus.christian.prayer.data.local.dao.PrayerDao;
-import com.sanctus.christian.prayer.data.local.entity.PrayerEntity;
 import com.sanctus.christian.prayer.data.repository.SettingsRepository;
 import com.sanctus.christian.prayer.ui.main.MainActivity;
-import com.sanctus.christian.prayer.util.LanguageManager;
 import com.sanctus.christian.prayer.util.NotificationChannels;
-import com.sanctus.christian.prayer.util.Tradition;
-import java.util.Calendar;
-import java.util.List;
 
 public class SanctusFirebaseMessagingService extends FirebaseMessagingService {
 
@@ -39,13 +32,16 @@ public class SanctusFirebaseMessagingService extends FirebaseMessagingService {
      * extras we'd want to attach to the tap action are silently dropped. Only a data-only
      * payload (no "notification" field, just "data") reliably reaches this method regardless of
      * app state, which is required for the tap to open the specific prayer instead of just the
-     * app's default screen. scripts/send-daily-engagement-notification.js sends data-only for
+     * app's default screen. Any push that should deep-link must be sent data-only for
      * exactly this reason — don't add a "notification" field back without re-checking this.
      */
     @Override
     public void onMessageReceived(@NonNull RemoteMessage remoteMessage) {
         super.onMessageReceived(remoteMessage);
         Log.d(TAG, "From: " + remoteMessage.getFrom());
+        // The daily message is built on the device now; a push to this topic that arrives before
+        // the unsubscribe takes effect would show it twice.
+        if (("/topics/" + SanctusApplication.ENGAGEMENT_TOPIC).equals(remoteMessage.getFrom())) return;
 
         String title = null;
         String body = null;
@@ -78,31 +74,9 @@ public class SanctusFirebaseMessagingService extends FirebaseMessagingService {
         // The topic unsubscribe can lag behind the switch (offline), so the switch wins.
         if (!settings.isNotificationsEnabled()) return;
 
-        String appLanguage = settings.getLanguage();
-        Context localized = LanguageManager.applyLanguage(this, appLanguage);
-        // The daily push is written in English only. Other app languages get their own text and
-        // today's prayer from the local library instead.
-        if (!"en".equals(appLanguage)) {
-            title = localized.getString(R.string.push_daily_title);
-            PrayerEntity prayer = todaysPrayer(appLanguage, Tradition.filterValue(settings.getTradition()));
-            body = prayer != null ? localized.getString(R.string.notification_pray_today, prayer.name) : "";
-            prayerName = prayer != null ? prayer.name : null;
-            language = prayer != null ? prayer.language : null;
-            saintName = null;
-            saintFeast = null;
-        }
-        NotificationChannels.ensure(this, appLanguage);
+        NotificationChannels.ensure(this, settings.getLanguage());
         sendNotification(title != null ? title : getString(R.string.app_name), body != null ? body : "",
                 prayerName, language, saintName, saintFeast);
-    }
-
-    /** The same day-of-year pick the dashboard's "Prayer of the Day" uses. Runs on FCM's worker thread. */
-    private PrayerEntity todaysPrayer(String language, String tradition) {
-        PrayerDao dao = SanctusDatabase.getInstance(this).prayerDao();
-        List<PrayerEntity> list = dao.listAll(language, tradition);
-        if (list.isEmpty()) list = dao.listAll("en", tradition);
-        if (list.isEmpty()) return null;
-        return list.get(Calendar.getInstance().get(Calendar.DAY_OF_YEAR) % list.size());
     }
 
     private void sendNotification(String title, String messageBody, String deepLinkPrayerName, String deepLinkLanguage,
